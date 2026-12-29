@@ -1,5 +1,5 @@
 * text=auto
-*.cmd text eol=crlf
+*.cmd -text diff
 *.cs text eol=lf
 *.txt text eol=lf
 *.md text eol=lf
