@@ -2,15 +2,19 @@
 
 给 Windows 10 / 11 上的 [Cat Cursor](https://github.com/brocketdesign/cat-cursor) 换一只猫。移动鼠标时它会转身追赶，拖选时伸爪按住小圆点，滚动滚轮时蜷成一团打滚。
 
+**[下载 Windows 免安装版 v1.0.0](https://github.com/Hint-Leix/CatCursor-Styles/releases/download/v1.0.0/CatCursor-Styles-v1.0.0-Windows.zip)**　·　[发布说明](https://github.com/Hint-Leix/CatCursor-Styles/releases/tag/v1.0.0)
+
+免安装版已包含原版 Cat Cursor v1.4。右键 ZIP 选择「全部解压」，打开文件夹后双击「启动黑猫（视频效果）.cmd」或「启动小猫.cmd」。
+
 ![午夜追赶和拍爪，以及乌梅、杏仁与云团的动作预览](preview.gif)
 
 [午夜黑猫 · 17 秒](午夜黑猫预览.mp4) · [三款猫咪 · 17 秒](小猫动作预览.mp4) · [换装与使用说明](使用说明.txt) · [跟随测试与复现步骤](实验/动作与跟随.txt)
 
-## 开始使用
+## 选择启动入口
 
-1. 在本页点 **Code → Download ZIP**，把整个压缩包解压到一个可写的文件夹。
-2. 打开 [Cat Cursor v1.4 的发布页](https://github.com/brocketdesign/cat-cursor/releases/tag/v1.4)，下载 `Cat-Cursor-Windows.zip`。解压后将 `Cat Cursor.exe` 放到本项目的 `App` 文件夹里。
-3. 退出托盘里已运行的 Cat Cursor，再双击下方任意一个启动文件。两个入口分别保存设置，切换入口前先从托盘退出。
+如果已下载上面的免安装版，可以直接启动。若从 **Code → Download ZIP** 下载了源码，请先解压，再打开 [Cat Cursor v1.4 的发布页](https://github.com/brocketdesign/cat-cursor/releases/tag/v1.4)，下载 `Cat-Cursor-Windows.zip`。解压后将 `Cat Cursor.exe` 放到本项目的 `App` 文件夹里。
+
+两个入口分别保存设置。若已有 Cat Cursor 在运行，先从托盘退出，再切换入口。
 
 | 启动文件 | 初始样式 | 大小 | 待机 |
 | --- | --- | ---: | --- |
@@ -27,7 +31,7 @@
 
 - [Midnight](Midnight) 与 [Profile](Profile) 各自保存一套设置和样式。更新前先退出程序，备份这两个目录和自己导入的图片。
 - [实验](实验) 中的 C# 示例可以离屏渲染预览，也可以复现跟随算法对比。预览通过模拟鼠标轨迹生成，省略了部分静置时间。
-- 原版 Windows 程序由 [brocketdesign/cat-cursor](https://github.com/brocketdesign/cat-cursor) 提供。跟随对比参考 [miniongk/PawCursor](https://github.com/miniongk/PawCursor)。本仓库只提供独立制作的样式、配置、启动脚本、示例代码和预览，未打包第三方程序。
+- 原版 Windows 程序由 [brocketdesign/cat-cursor](https://github.com/brocketdesign/cat-cursor) 提供。跟随对比参考 [miniongk/PawCursor](https://github.com/miniongk/PawCursor)。源代码目录不包含可执行文件。Release 中的 Windows 免安装包附带未经修改的 Cat Cursor v1.4，原版程序的权利归原作者所有。
 
 ## 版本校验
 
