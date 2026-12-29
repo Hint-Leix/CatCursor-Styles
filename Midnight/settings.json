@@ -1,0 +1,15 @@
+{
+  "selected": "midnight",
+  "language": "zh-Hans",
+  "look": "yarn",
+  "toy": "none",
+  "enabled": true,
+  "hidePointer": true,
+  "showDot": true,
+  "hideTyping": true,
+  "naps": true,
+  "sounds": false,
+  "size": 100,
+  "opacity": 1,
+  "soundVolume": 0.35
+}
