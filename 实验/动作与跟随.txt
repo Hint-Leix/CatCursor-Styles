@@ -1,0 +1,76 @@
+小猫指针  |  动作和跟随实验
+核对版本为 Cat Cursor v1.4（f4417f8）和 PawCursor v2.4.1（afc232f）。
+
+一、在 Windows 上实现贴近指针的效果
+
+Cat Cursor 在 Windows 上用可点穿的透明置顶窗口画小猫。真实点击位置由系统鼠标决定，隐藏普通箭头后可用一个小圆点标记。程序用鼠标的移动、方向、按键和滚轮来决定走、跑、抬左爪、抬右爪或打滚。Windows 版用 C# 和 Direct3D 11 画角色。Mac 与 Windows 在以下关键运动参数上相同。
+
+• 先用一段短轨迹判断朝向，再按当前朝向和前爪伸展距离反算身体的目标位置。指针停下约 0.35 秒后，猫开始转回面向用户的方向。正常空闲约 6 秒后会坐下。
+• 位置每帧向目标靠近的比例为 1 − exp(−k × dt)。dt 以秒为单位，平时 k 为 11，按住左键时为 22。移动时允许有少量惯性，左键按下时收紧。快速甩动中，爪子并不保证每一帧都压在点击点上。
+• 走路与奔跑的切换有两个速度阈值。跑起来后要降到较低的速度才切回走路，这样速度在边界附近变化时身体不会一直切换动作。身体、爪子、头和尾巴分别平滑过渡。
+• 图片模式通过 Sticker.Draw 对一整张图旋转、缩放和位移。猫模型走 Rig.Build，爪和尾巴能独立摆动。
+
+想自己从头做，可以先按以下顺序实现。
+1. 读取指针坐标并换算屏幕缩放。用不抢焦点、鼠标可穿透的透明小窗口绘制角色，保留系统箭头测试。
+2. 给角色设定脚底中心和拍爪时的前爪触点。根据当前朝向将触点偏移投影到屏幕，用指针坐标减去这个偏移，得到身体目标。
+3. 先完成平滑转身、走跑切换、抬爪和收爪，再叠加眼神、耳朵与尾巴。处理连续点击、按住拖拽、从文字区域选中和多屏切换。
+4. 最后再添加可选的小圆点替代箭头，做暂停、异常退出恢复和全屏避让。观察实际落点，别用猫的头部中心代替点击位置。
+
+二、为什么 PawCursor 有时显得离指针远
+
+智能陪伴会选附近的空位、在拖选时等待，点击也可能偏向身体前方。经典跟随会限制追赶距离，尝试朝实际指针位置出爪。即便是经典跟随，也会给箭头、文字和屏幕边缘留空间。新模式可以在设置里调整这些行为。
+
+复现实验只比较 PawCursor 的 Pursuit.Follow 两条分支。保持同一个初始半径、朝向和水平轨迹，先静止一秒，再向右匀速移动一秒，随后停止。按 60 Hz 更新，速度为每秒 400 个模型单位。记录身体中心至目标的距离减去静止半径 41.8。
+
+                          匀速段结束     停下 0.1 秒后
+常规追赶（tether=false）     80.17           48.83
+经典跟随（tether=true）       7.53            0.03
+
+这些是模型内部距离，不能当成屏幕像素、点击误差或帧率。该实验没有叠加窗口避让、选点、动画和 DPI，不能用来给两个软件做总体性能排名。
+
+三、如何复现
+
+以下步骤可选，日常换装不需要编译。请在另建的工作目录中进行，避免覆盖自己的文件。
+
+• 跟随实验。把本目录的 TestFollow.cs 和 PawCursor v2.4.1 的 src/Posture.cs、src/Pursuit.cs 放在同一目录。PowerShell 中运行
+  & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /out:TestFollow.exe TestFollow.cs Posture.cs Pursuit.cs
+  .\TestFollow.exe
+
+• 预览。把 Demo.cs、App、Profile 放在同一目录，保持前三款样式的初始顺序。需要 Windows .NET Framework、原版 1.4 和支持 libx264 的 ffmpeg.exe 在 PATH 中。先按主说明核对 exe 的散列值。若有同名输出文件，请换一个空目录。
+  & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /r:System.Drawing.dll /out:Demo.exe Demo.cs
+  .\Demo.exe
+
+Demo.cs 调用 1.4 程序集内部的 Follower.step 与 Still.Live，通过模拟轨迹离屏渲染。没有启动桌面悬浮层，不会移动实体指针。预览为 1280 × 720、60 fps、17.4 秒、无声，分三段展示三款样式。为看清动作，角色已放大，圆点、点击圈和字幕由预览代码绘制，省略了等待坐下和玩玩具的大部分时间。预览不代表实机帧率，也不是抖音原视频。使用内部接口的代码只校验过 1.4 版。
+
+四、源码索引
+
+Cat Cursor
+https://github.com/brocketdesign/cat-cursor/tree/v1.4/windows
+• Follower.cs、Pose.cs、Rig.cs 负责跟随、动作和各部件的空间位置。
+• Overlay.cs、Native.cs、Renderer.cs、cat.hlsl 负责透明窗口、指针、图形设备和材质。
+• Studio.cs、Style.cs、Model.cs、Still.cs 负责编辑、保存和图片贴纸。
+https://github.com/brocketdesign/cat-cursor/blob/v1.4/Sources/Follower.swift
+
+PawCursor
+https://github.com/miniongk/PawCursor/issues/7
+https://github.com/miniongk/PawCursor/tree/v2.4.1/src
+• Pursuit.cs 的 Follow 处理追赶、转向和短距离跟随。
+• Pocket/DesktopGuide.cs 的 Destination 决定智能模式的目标。Pocket/ClassicFollow.cs 处理文字避让、点击标记和额外间距。
+• Kitten.cs 处理步态和出爪目标。需要改新花色或体型时参考作者的开发说明。
+https://github.com/miniongk/PawCursor/blob/v2.4.1/tools/animals/README.md
+
+
+五、参考动作与 Windows 黑猫预览
+
+• 约 3.4–5.2 秒，前爪压低并贴近小圆点，蓝色选区逐步扩大。Windows 版按住左键移过 6 个逻辑单位会切换到 drag 动作。这个状态下前爪前伸，后腿继续走动。
+• 约 11–15 秒，圆点几乎不动，小猫团起来翻滚。Windows 版的滚轮输入会触发 roll。方向取决于滚轮方向。
+• 约 17.5 秒坐下，约 19–20 秒趴下冒出 Z，21–22.7 秒醒来并伸展。Windows 版关闭待机玩具后，通常静置 6 秒坐下、40 秒入睡。睡着超过 3 秒，轻轻移动比大幅甩动更容易看到完整的伸展动作。录屏里的相邻镜头间隔不能用作计时标准。
+• 约 25 秒短暂出现手形。Windows 版把普通箭头和带忙碌圈的箭头替换为圆点，保留手形等专用指针。末段约 28–30 秒可看到连续拍爪。
+• 以上匹配了内置样式「午夜」的外观和运动特征。仅凭画面无法判断操作系统、软件版本和缩放值。
+
+黑猫预览使用原版 1.4 的动作和绘制代码。空白表格、蓝色选区、指针圆点和字幕由演示程序绘制，输入为模拟轨迹。成片无声，60 fps，17.2 秒，共 1032 帧，已略过大部分静置等待。两个预览都使用模拟场景。
+
+在空目录中放置原始 Midnight 配置目录、App 目录和 MidnightDemo.cs。确认 SHA-256 与说明相同，且 PATH 中有支持 libx264 的 ffmpeg.exe，再运行
+  & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /codepage:65001 /r:System.Drawing.dll /out:MidnightDemo.exe MidnightDemo.cs
+  .\MidnightDemo.exe
+输出为 midnight.mp4。请保留原始配置，修改设置后测试可能提示初始条件不匹配。
